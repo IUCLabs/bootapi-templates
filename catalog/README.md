@@ -29,11 +29,11 @@ YAML + template change here — **no bootapi code change**.
   `almalinux/<ver>/BaseOS/<arch>/os/`. Generic / VM default (autopart on `sda`).
 - **fedora** — artifactapi `fedora` remote, tree
   `fedora/releases/<ver>/Everything/<arch>/os/`.
-- **optiplex-3050 / optiplex-3060 / optiplex-7080** — AlmaLinux 9 on the Dell
-  OptiPlex fleet. Same install tree and `almalinux9` kickstart template, but
-  each passes a `storage_mode` (and, for the 7080, `vg_grow`) var so the one
-  template lays disks out per model. Ported from the Cobbler profiles
-  `almalinux9-dell_3050 / _3060 / _7080`. See "Per-model variants" below.
+- **optiplex-3050 / optiplex-3060 / optiplex-3070 / optiplex-7080** — AlmaLinux 9
+  on the Dell OptiPlex fleet. Same install tree and `almalinux9` kickstart
+  template, but each passes a `storage_mode` (and, for the 7080, `vg_grow`) var
+  so the one template lays disks out per model. Ported from the Cobbler profiles
+  `almalinux9-dell_3050 / _3060 / _3070 / _7080`. See "Per-model variants" below.
 
 ## Per-model variants (Dell OptiPlex)
 
@@ -45,6 +45,7 @@ model-specific `storage_mode` var:
 |-------|----------------|----------------|----------|--------|
 | `optiplex-3050` | `fixed-nvme` | static `nvme0n1` | legacy BIOS/MBR | fixed ~31G |
 | `optiplex-3060` | `auto-nvme` | `%pre` picks first NVMe <512G | UEFI-aware (EFI part if booted UEFI) | fixed ~31G |
+| `optiplex-3070` | `auto-nvme` | `%pre` picks first NVMe <512G | UEFI-aware | fixed ~31G |
 | `optiplex-7080` | `auto-nvme` + `vg_grow: "true"` | `%pre` picks first NVMe <512G | UEFI-aware | grows to fill disk |
 
 The kickstart (`kickstart/almalinux9.ks.tmpl`) reads `.DistroVars.storage_mode`
@@ -54,7 +55,7 @@ autopart-on-`sda` path.
 
 **Model selection (NetBox-driven, no code change):** the entry `name` is the
 OptiPlex **device_type slug**. Set the device's `provision_template` custom
-field to that slug (`optiplex-3050` / `-3060` / `-7080`) and bootapi's catalog
+field to that slug (`optiplex-3050` / `-3060` / `-3070` / `-7080`) and bootapi's catalog
 `Select` picks the matching entry (override precedence beats platform/family).
 The `match.platforms` slug on each entry is the device_type slug too — not a
 real NetBox platform slug — so these entries are *only* reachable via the
