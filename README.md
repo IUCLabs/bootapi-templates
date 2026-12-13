@@ -32,7 +32,7 @@ and [catalog/README.md](catalog/README.md) here.
 Validate locally before pushing:
 
 ```bash
-go run git.unkin.net/unkin/bootapi/cmd/bootapi@main validate .
+go run github.com/IUCLabs/bootapi/cmd/bootapi@main validate .
 bash ci/shellcheck-post.sh   # needs shellcheck
 ```
 
