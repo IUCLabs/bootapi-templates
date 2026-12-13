@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  ci:
+    uses: IUCLabs/workflows/.github/workflows/pre-commit.yml@v0.2.0
+    permissions:
+      contents: read
+  actions:
+    uses: IUCLabs/workflows/.github/workflows/actions.yml@v0.2.0
+    permissions:
+      contents: read
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.25"
+          cache: false
+      - run: go run github.com/IUCLabs/bootapi/cmd/bootapi@main validate .
+  shellcheck:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash ci/shellcheck-post.sh
